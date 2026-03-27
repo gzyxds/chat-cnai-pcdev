@@ -9,7 +9,7 @@
       <!-- 展开态：两行纵向布局 -->
       <template v-if="!isCollapsed">
         <!-- 第一行：皇冠图标 + 标题 -->
-        <div class="card-row card-top">
+        <div class="card-top">
           <div class="card-icon">
             <svg
               viewBox="0 0 24 24"
@@ -26,27 +26,26 @@
           <span class="card-title">会员专享</span>
         </div>
         <!-- 第二行：描述 + 开通按钮 -->
-        <div class="card-row card-bottom">
+        <div class="card-bottom">
           <span class="card-desc">解锁更多高级功能</span>
           <span class="card-btn">开通</span>
         </div>
       </template>
 
-      <!-- 折叠态：仅皇冠图标居中 -->
+      <!-- 折叠态：44×44 正方形微圆角，皇冠居中 -->
       <template v-else>
-        <div class="card-icon-only">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M3 20h18" />
-            <path d="M3 20V9l4.5 5L12 4l4.5 10L21 9v11" />
-          </svg>
-        </div>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="crown-icon"
+        >
+          <path d="M3 20h18" />
+          <path d="M3 20V9l4.5 5L12 4l4.5 10L21 9v11" />
+        </svg>
       </template>
     </NuxtLink>
   </el-tooltip>
@@ -60,7 +59,7 @@ const memberLink = computed(() => "/openvip");
 </script>
 
 <style lang="scss" scoped>
-// ── 卡片容器 ─────────────────────────────────────────────────────
+// ── 展开态：渐变卡片（全宽，两行布局）──────────────────────────────
 .member-card {
   display: flex;
   flex-direction: column;
@@ -76,40 +75,36 @@ const memberLink = computed(() => "/openvip");
   border-radius: 14px;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(24, 191, 208, 0.3);
   }
 
-  // 折叠态：渐变圆形按钮
+  // ── 折叠态：与 nav-item--collapsed 完全对齐 ─────────────────────
+  // 不设 width / align-self → 父级 stretch 自然撑满（与 nav-item 一致）
   &--collapsed {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    height: 44px; // 与 nav-item 相同
     padding: 0;
     gap: 0;
-    margin: 12px auto 8px;
-    border-radius: 50%;
+    margin: 4px 0;
+    border-radius: 10px; // 与 nav-item 相同
 
     &:hover {
-      transform: translateY(-1px) scale(1.06);
-      box-shadow: 0 6px 18px rgba(24, 191, 208, 0.36);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(24, 191, 208, 0.35);
     }
   }
 }
 
-// ── 行容器 ───────────────────────────────────────────────────────
-.card-row {
+// ── 展开态第一行：图标 + 标题 ─────────────────────────────────────
+.card-top {
   display: flex;
   align-items: center;
-}
-
-// ── 第一行：图标 + 标题 ──────────────────────────────────────────
-.card-top {
   gap: 7px;
 }
 
@@ -136,8 +131,10 @@ const memberLink = computed(() => "/openvip");
   line-height: 1;
 }
 
-// ── 第二行：描述 + 按钮 ──────────────────────────────────────────
+// ── 展开态第二行：描述 + 按钮 ──────────────────────────────────────
 .card-bottom {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
@@ -171,18 +168,11 @@ const memberLink = computed(() => "/openvip");
   }
 }
 
-// ── 折叠态：皇冠图标 ─────────────────────────────────────────────
-.card-icon-only {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-
-  svg {
-    width: 20px;
-    height: 20px;
-    stroke: #fff;
-  }
+// ── 折叠态：皇冠图标（直接作为 flex 子元素，父级负责居中）────────────
+.crown-icon {
+  width: 20px;
+  height: 20px;
+  stroke: #fff;
+  flex-shrink: 0;
 }
 </style>
