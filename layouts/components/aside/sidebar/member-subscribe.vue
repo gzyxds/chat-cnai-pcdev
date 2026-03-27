@@ -1,14 +1,8 @@
 <template>
   <el-tooltip content="开通会员" placement="right" :disabled="!isCollapsed">
-    <NuxtLink
-      v-if="showMember"
-      class="member-card"
-      :class="{ 'member-card--collapsed': isCollapsed }"
-      :to="memberLink"
-    >
-      <!-- 展开态：两行纵向布局 -->
-      <template v-if="!isCollapsed">
-        <!-- 第一行：皇冠图标 + 标题 -->
+    <NuxtLink v-if="showMember" class="member-wrap" :to="memberLink">
+      <!-- ── 展开态：渐变卡片 ── -->
+      <div v-if="!isCollapsed" class="member-card">
         <div class="card-top">
           <div class="card-icon">
             <svg
@@ -25,15 +19,14 @@
           </div>
           <span class="card-title">会员专享</span>
         </div>
-        <!-- 第二行：描述 + 开通按钮 -->
         <div class="card-bottom">
           <span class="card-desc">解锁更多高级功能</span>
           <span class="card-btn">开通</span>
         </div>
-      </template>
+      </div>
 
-      <!-- 折叠态：44×44 正方形微圆角，皇冠居中 -->
-      <template v-else>
+      <!-- ── 折叠态：44×44 正方形微圆角渐变按钮 ── -->
+      <div v-else class="member-icon-btn">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -41,67 +34,50 @@
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
-          class="crown-icon"
         >
           <path d="M3 20h18" />
           <path d="M3 20V9l4.5 5L12 4l4.5 10L21 9v11" />
         </svg>
-      </template>
+      </div>
     </NuxtLink>
   </el-tooltip>
 </template>
 
 <script setup lang="ts">
 const isCollapsed = inject<Ref<boolean>>("sidebarCollapsed", ref(false));
-
 const showMember = computed(() => true);
 const memberLink = computed(() => "/openvip");
 </script>
 
 <style lang="scss" scoped>
-// ── 展开态：渐变卡片（全宽，两行布局）──────────────────────────────
+// ── NuxtLink：仅路由，无视觉样式 ───────────────────────────────────
+.member-wrap {
+  display: block;
+  text-decoration: none;
+  margin: 12px 0 8px;
+}
+
+// ── 展开态：全宽渐变卡片（两行布局）────────────────────────────────
 .member-card {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 6px;
   padding: 12px 14px;
-  margin: 12px 0 8px;
   background: linear-gradient(
     135deg,
     var(--gradient-1) 0%,
     var(--gradient-2) 100%
   );
   border-radius: 14px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(24, 191, 208, 0.3);
-  }
-
-  // ── 折叠态：与 nav-item--collapsed 完全对齐 ─────────────────────
-  // 不设 width / align-self → 父级 stretch 自然撑满（与 nav-item 一致）
-  &--collapsed {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    height: 44px; // 与 nav-item 相同
-    padding: 0;
-    gap: 0;
-    margin: 4px 0;
-    border-radius: 10px; // 与 nav-item 相同
-
-    &:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px rgba(24, 191, 208, 0.35);
-    }
   }
 }
 
-// ── 展开态第一行：图标 + 标题 ─────────────────────────────────────
+// 第一行：图标 + 标题
 .card-top {
   display: flex;
   align-items: center;
@@ -131,7 +107,7 @@ const memberLink = computed(() => "/openvip");
   line-height: 1;
 }
 
-// ── 展开态第二行：描述 + 按钮 ──────────────────────────────────────
+// 第二行：描述 + 按钮
 .card-bottom {
   display: flex;
   align-items: center;
@@ -141,7 +117,7 @@ const memberLink = computed(() => "/openvip");
 
 .card-desc {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.82);
   flex: 1;
   min-width: 0;
   white-space: nowrap;
@@ -153,7 +129,7 @@ const memberLink = computed(() => "/openvip");
 .card-btn {
   flex-shrink: 0;
   padding: 3px 9px;
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(255, 255, 255, 0.2);
   color: #fff;
   font-size: 11px;
   font-weight: 500;
@@ -168,11 +144,34 @@ const memberLink = computed(() => "/openvip");
   }
 }
 
-// ── 折叠态：皇冠图标（直接作为 flex 子元素，父级负责居中）────────────
-.crown-icon {
-  width: 20px;
-  height: 20px;
-  stroke: #fff;
-  flex-shrink: 0;
+// ── 折叠态：44×44 正方形微圆角渐变按钮 ─────────────────────────────
+// NuxtLink 是块级元素（撑满父容器宽度），
+// margin: 0 auto 在块流中可靠地将固定宽度的子元素水平居中。
+.member-icon-btn {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;
+  border-radius: 8px;
+  box-sizing: border-box;
+  background: linear-gradient(
+    135deg,
+    var(--gradient-1) 0%,
+    var(--gradient-2) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    stroke: #fff;
+    flex-shrink: 0;
+  }
 }
 </style>
